@@ -87,18 +87,37 @@
     $("shapeHint").textContent = HINTS[shape()];
   }
 
+  async function uploadPhoto(key, f) {
+    const fd = new FormData(); fd.append("image", f);
+    // the Module 2 upload endpoint applies the EXIF rotation for us
+    const r = await api("../module2/api/image", { method: "POST", body: fd });
+    await S.setImage(key, `../module2/${r.url}`, r.id);
+  }
   ["L", "R"].forEach((key) => $(`file${key}`).addEventListener("change", async (e) => {
     const f = e.target.files[0]; if (!f) return;
     msg($("mMsg"), `Uploading ${f.name}…`);
     try {
-      const fd = new FormData(); fd.append("image", f);
-      // the Module 2 upload endpoint applies the EXIF rotation for us
-      const r = await api("../module2/api/image", { method: "POST", body: fd });
-      await S.setImage(key, `../module2/${r.url}`, r.id);
+      await uploadPhoto(key, f);
       msg($("mMsg"), "");
     } catch (err) { msg($("mMsg"), err.message, "error"); }
   }));
   $("shape").addEventListener("change", () => S.clear());
+  $("exampleBtn").addEventListener("click", async () => {
+    const btn = $("exampleBtn"), m = $("exampleMsg");
+    busy(btn, true); msg(m, "Loading the example…");
+    try {
+      rig = (await api("api/example", { method: "POST" })).rig;
+      renderRig();
+      $("shape").value = "rect"; S.clear();
+      for (const [key, name] of [["L", "keychain_left.jpeg"], ["R", "keychain_right.jpeg"]]) {
+        const res = await fetch(`../media/${name}`);
+        if (!res.ok) throw new Error(`Could not load ${name}.`);
+        await uploadPhoto(key, new File([await res.blob()], name, { type: "image/jpeg" }));
+      }
+      msg(m, "Loaded. Click the 4 keychain corners in both photos below.");
+    } catch (err) { msg(m, err.message, "error"); }
+    busy(btn, false);
+  });
 
   /* -------------------------------------------------------------- measure */
   $("measureBtn").addEventListener("click", async () => {

@@ -14,6 +14,7 @@ All computer-vision work is in cvcore/room.py and cvcore/stereo.py.
 from __future__ import annotations
 
 import json
+import shutil
 import uuid
 from pathlib import Path
 
@@ -22,11 +23,19 @@ from flask import Blueprint, jsonify, render_template, request
 from cvcore import measurement, room, stereo
 from cvcore.imageio import load_image, to_jpeg_bytes
 
-from .module2 import STATE, UPLOADS
+from .module2 import ROOT, STATE, UPLOADS
 
 VIDEOS = STATE / "videos"
 CALIB_FILE = STATE / "video_calibration.json"
 VIDEOS.mkdir(parents=True, exist_ok=True)
+
+SAMPLE_CALIB = ROOT / "data" / "video_calibration.json"  # calibration of the videos in media/
+if not CALIB_FILE.exists() and SAMPLE_CALIB.exists():  # fresh server: start with the sample
+    shutil.copyfile(SAMPLE_CALIB, CALIB_FILE)
+EXAMPLES = {
+    "bed": {"t_left": 0, "t_right": 20.8, "baseline_cm": 60.96, "no_turn": True},
+    "corridor": {"t_left": 0, "t_right": 15.6, "baseline_cm": 52.39, "no_turn": False},
+}
 
 bp = Blueprint("module7_room", __name__, template_folder="templates")
 
@@ -85,6 +94,20 @@ def calibration_upload():
         return _err("Not a valid calibration file.")
     CALIB_FILE.write_text(json.dumps(d, indent=2))
     return jsonify({"calibration": _summary(d)})
+
+
+@bp.post("/api/example/<name>")
+def example(name):
+    """Load one of the assignment videos with the settings used for it."""
+    if name not in EXAMPLES:
+        return _err("Unknown example.", 404)
+    shutil.copyfile(SAMPLE_CALIB, CALIB_FILE)
+    vid = f"example-{name}"
+    path = VIDEOS / f"{vid}.mp4"
+    if not path.exists():
+        shutil.copyfile(ROOT / "media" / f"{name}.mp4", path)
+    return jsonify({"calibration": _summary(_calib()), "video": {"id": vid, **room.video_info(path)},
+                    **EXAMPLES[name]})
 
 
 @bp.post("/api/video")

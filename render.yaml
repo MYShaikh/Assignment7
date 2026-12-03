@@ -4,7 +4,7 @@
 # and takes ~30-60 s to wake on the first visit.
 services:
   - type: web
-    name: csc8830-homework2
+    name: csc8830-assignment7
     runtime: docker
     plan: free
     healthCheckPath: /

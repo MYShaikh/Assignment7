@@ -117,6 +117,27 @@
     $(`time${key}`).addEventListener("change", pick);
   });
 
+  async function loadExample(btn) {
+    const m = $("exampleMsg");
+    busy(btn, true); msg(m, "Loading the example…");
+    try {
+      const r = await api(`api/example/${btn.dataset.example}`, { method: "POST" });
+      calib = r.calibration; renderCalib();
+      videos.L = r.video; videos.R = null;
+      $("videoL").value = $("videoR").value = "";
+      rig = null; last = null; $("result").hidden = true; renderPose(); msg($("poseMsg"), "");
+      setDuration("L"); setDuration("R");
+      $("timeL").value = $("sliderL").value = r.t_left;
+      $("timeR").value = $("sliderR").value = r.t_right;
+      $("baseline").value = r.baseline_cm;
+      $("noTurn").checked = r.no_turn;
+      await grab("L"); await grab("R");
+      msg(m, "Loaded. Scroll down and press Estimate from the room.");
+    } catch (err) { msg(m, err.message, "error"); }
+    busy(btn, false);
+  }
+  document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => loadExample(b)));
+
   /* ----------------------------------------------------------- 3. pose */
   function renderPose() {
     const el = $("poseInfo");

@@ -31,6 +31,12 @@ python tests/test_stereo.py       # synthetic self-tests, should print RESULT: P
 python tests/test_room.py
 ```
 
+## Web demo
+
+Deploy to Render (free plan, builds the `Dockerfile`): https://render.com/deploy?repo=https://github.com/MYShaikh/Assignment7
+
+Both Assignment 7 pages have example buttons that load the files in `media/` with their calibrations, so a visitor needs no files of their own. The demo keeps one shared state for all visitors.
+
 ## Method (Part 1)
 
 1. Intrinsics K and distortion come from the Module 2 checkerboard calibration (`data/calibration.json`).

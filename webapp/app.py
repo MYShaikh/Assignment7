@@ -32,7 +32,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -80,6 +80,12 @@ MODULES = [
 @app.route("/")
 def home():
     return render_template("home.html", modules=MODULES)
+
+
+@app.route("/media/<path:name>")
+def media(name):
+    """The assignment's own photos and videos (used by the example buttons)."""
+    return send_from_directory(ROOT / "media", name)
 
 
 @app.errorhandler(413)

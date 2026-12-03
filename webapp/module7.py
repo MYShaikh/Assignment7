@@ -15,6 +15,7 @@ All computer-vision work is in cvcore/stereo.py.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 from flask import Blueprint, abort, jsonify, render_template, request, send_file
@@ -22,9 +23,12 @@ from flask import Blueprint, abort, jsonify, render_template, request, send_file
 from cvcore import measurement, stereo
 from cvcore.imageio import load_image
 
-from .module2 import STATE, UPLOADS, _get_calib
+from .module2 import ROOT, STATE, UPLOADS, _get_calib
 
 RIG_FILE = STATE / "stereo.json"
+SAMPLE_RIG = ROOT / "data" / "stereo_rig.json"  # calibration of the keychain photos in media/
+if not RIG_FILE.exists() and SAMPLE_RIG.exists():  # fresh server: start with the sample
+    shutil.copyfile(SAMPLE_RIG, RIG_FILE)
 bp = Blueprint("module7", __name__, template_folder="templates")
 
 
@@ -50,6 +54,13 @@ def get_rig():
                                           ("fx", "fy", "image_width", "image_height", "rms_reprojection_error_px",
                                            "pattern_size_inner_corners", "square_size_mm")},
     })
+
+
+@bp.post("/api/example")
+def example():
+    """Restore the stereo calibration that belongs to the keychain example photos."""
+    shutil.copyfile(SAMPLE_RIG, RIG_FILE)
+    return jsonify({"rig": _get_rig()})
 
 
 @bp.get("/api/rig/download")

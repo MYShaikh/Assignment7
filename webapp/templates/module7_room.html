@@ -7,6 +7,22 @@
 <p class="lede">Film each wall from two positions side by side, pick one frame from each position, and click the two ends
 of the dimension in both frames.</p>
 
+<div class="sheet" style="margin-bottom:16px">
+  <h2>Try an example</h2>
+  <p class="hint">Each button loads a video, its calibration, the two frame times and the camera shift. Then press
+    <strong>Estimate from the room</strong> and click the two ends of a length in both frames.</p>
+  <ul class="hint">
+    <li><strong>Bed:</strong> bottom of the left bed leg to the centre of the middle leg. Tape: 91 cm.</li>
+    <li><strong>Corridor:</strong> first click the top and bottom of the door, press Measure, and apply the scale with
+      the door height of 203.2 cm. Then measure between the two front floor corners.</li>
+  </ul>
+  <div class="btnrow">
+    <button class="btn primary" type="button" data-example="bed"><span class="spinner"></span>Load bed example</button>
+    <button class="btn primary" type="button" data-example="corridor"><span class="spinner"></span>Load corridor example</button>
+  </div>
+  <div class="msg" id="exampleMsg"></div>
+</div>
+
 <div id="calibStatus" class="status none">No video calibration yet. Start with step 1.</div>
 
 <section class="panel active">
