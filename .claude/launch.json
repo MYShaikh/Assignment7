@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "webapp", "runtimeExecutable": "python", "runtimeArgs": ["-m", "webapp.app", "--port", "5057"], "port": 5057 }
+  ]
+}

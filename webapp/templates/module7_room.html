@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Assignment 7: Room dimensions from video{% endblock %}
+{% block crumb %}<span class="crumb">/ Assignment 7 / Room</span>{% endblock %}
+
+{% block content %}
+<h1>Room dimensions from video</h1>
+<p class="lede">Film each wall from two positions side by side, pick one frame from each position, and click the two ends
+of the dimension in both frames.</p>
+
+<div id="calibStatus" class="status none">No video calibration yet. Start with step 1.</div>
+
+<section class="panel active">
+  <div class="cols">
+    <div class="sheet">
+      <h2>1. Calibrate the video camera</h2>
+      <p class="hint">Video mode crops the sensor, so photo calibration does not apply. Film the checkerboard for
+        20 to 40 s, tilting it and moving it into the corners of the frame. Move slowly.</p>
+      <label for="calVideo">Checkerboard video</label>
+      <input type="file" id="calVideo" accept="video/*">
+      <div class="row3">
+        <div><label for="cols">Corners across</label><input type="number" id="cols" value="9" min="3"></div>
+        <div><label for="rows">Corners down</label><input type="number" id="rows" value="6" min="3"></div>
+        <div><label for="square">Square (mm)</label><input type="number" id="square" value="25" step="any" min="1"></div>
+      </div>
+      <button class="btn primary block" type="button" id="calBtn"><span class="spinner"></span>Calibrate from video</button>
+      <div class="btnrow"><button class="btn" type="button" id="calLoadBtn">Load calibration.json</button></div>
+      <input type="file" id="calJson" accept=".json" hidden>
+      <div class="msg" id="calMsg"></div>
+    </div>
+
+    <div class="sheet">
+      <h2>Capture guide</h2>
+      <ol>
+        <li>Hold the phone in landscape at 1x, same video resolution as the calibration video.</li>
+        <li>Face a wall so that both ends of it are visible.</li>
+        <li>Record, hold still, step sideways 20 to 50 cm without turning, hold still again.</li>
+        <li>Measure how far the lens moved with a tape measure.</li>
+        <li>Repeat for an adjacent wall to get the other dimension.</li>
+      </ol>
+      <p class="hint">Keep posters or furniture in view: blank walls give the pose estimate nothing to match.
+        Stabilization should be turned off if your phone allows it.</p>
+    </div>
+  </div>
+
+  <div class="sheet" style="margin-top:16px">
+    <h2>2. Pick two frames</h2>
+    <div class="row2">
+      <div>
+        <label for="videoL">Video for the LEFT view</label>
+        <input type="file" id="videoL" accept="video/*">
+        <label for="timeL">Time (s): <span id="durL"></span></label>
+        <input type="range" id="sliderL" min="0" max="0" step="0.1" value="0" aria-label="Left time slider">
+        <input type="number" id="timeL" value="0" step="0.1" min="0">
+      </div>
+      <div>
+        <label for="videoR">Video for the RIGHT view (leave empty to reuse the left video)</label>
+        <input type="file" id="videoR" accept="video/*">
+        <label for="timeR">Time (s): <span id="durR"></span></label>
+        <input type="range" id="sliderR" min="0" max="0" step="0.1" value="0" aria-label="Right time slider">
+        <input type="number" id="timeR" value="0" step="0.1" min="0">
+      </div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="viewer"><canvas id="cvL" class="pick"></canvas><canvas class="loupe" id="loupeL" width="170" height="170"></canvas></div>
+      <div class="viewer"><canvas id="cvR" class="pick"></canvas><canvas class="loupe" id="loupeR" width="170" height="170"></canvas></div>
+    </div>
+    <div class="msg" id="frameMsg"></div>
+
+    <h2 style="margin-top:20px">3. Camera pose</h2>
+    <div class="row3">
+      <div>
+        <label for="baseline">Distance between the two positions (cm)</label>
+        <input type="number" id="baseline" value="30" step="any" min="1">
+        <label><input type="checkbox" id="noTurn"> I slid the phone without turning it</label>
+        <button class="btn primary block" type="button" id="poseSceneBtn"><span class="spinner"></span>Estimate from the room</button>
+      </div>
+      <div>
+        <p class="hint">Alternative: if a checkerboard (settings from step 1) is visible in both frames, use it. The pose
+          stays in use when you grab new frames, for a fixed two-camera rig.</p>
+        <button class="btn block" type="button" id="poseBoardBtn"><span class="spinner"></span>Use checkerboard in frames</button>
+      </div>
+      <div id="poseInfo" class="hint">No pose yet.</div>
+    </div>
+    <div class="msg" id="poseMsg"></div>
+
+    <h2 style="margin-top:20px">4. Measure</h2>
+    <div class="viewer-bar">
+      <span id="clickHint"></span>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="undoL">Undo left</button>
+      <button class="btn" type="button" id="undoR">Undo right</button>
+      <button class="btn" type="button" id="clearPts">Clear points</button>
+      <button class="btn primary" type="button" id="measureBtn" disabled><span class="spinner"></span>Measure</button>
+    </div>
+    <div class="msg" id="mMsg"></div>
+    <div id="result" hidden>
+      <div class="result-big"><div><div class="k">Length of the clicked segment</div><div class="v" id="resValue"></div></div></div>
+      <p class="hint" id="resDetail"></p>
+      <div class="row3">
+        <div><label for="dimName">Save as</label>
+          <select id="dimName"><option>Length</option><option>Width</option><option>Height</option><option>Other</option></select></div>
+        <div><label for="dimTrue">Tape measure (cm, optional)</label><input type="number" id="dimTrue" step="any" min="0"></div>
+        <div><label>&nbsp;</label><button class="btn primary" type="button" id="saveBtn">Add to room</button></div>
+      </div>
+      <details>
+        <summary>Correct the scale with a known length instead</summary>
+        <p class="hint">If the clicked segment is an object whose length you know (for example a door), enter it. The camera
+          shift is rescaled to match, and later measurements with this pose use the new scale.</p>
+        <div class="row3">
+          <div><input type="number" id="refLen" step="any" min="1" placeholder="Known length (cm)" aria-label="Known length in cm"></div>
+          <div><button class="btn" type="button" id="refBtn">Apply scale</button></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="sheet" style="margin-top:16px">
+    <h2>Room dimensions</h2>
+    <div class="kv" id="roomSummary"></div>
+    <div class="table-scroll" style="margin-top:12px">
+      <table class="data">
+        <thead><tr><th>Dimension</th><th class="num">Measured (cm)</th><th class="num">Tape (cm)</th><th class="num">Error (%)</th><th></th></tr></thead>
+        <tbody id="roomRows"></tbody>
+      </table>
+    </div>
+    <div class="btnrow">
+      <button class="btn" type="button" id="csvBtn">Export CSV</button>
+      <button class="btn danger" type="button" id="roomClear">Clear</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .viewer canvas.pick { display: block; width: 100%; height: auto; cursor: crosshair; }
+  input[type=file], input[type=range] { max-width: 100%; width: 100%; }
+</style>
+<script defer src="{{ url_for('static', filename='picker.js') }}"></script>
+<script defer src="{{ url_for('static', filename='module7_room.js') }}"></script>
+{% endblock %}

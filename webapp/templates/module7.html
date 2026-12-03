@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Assignment 7: Calibrated stereo measurement{% endblock %}
+{% block crumb %}<span class="crumb">/ Assignment 7</span>{% endblock %}
+
+{% block content %}
+<h1>Object size from calibrated stereo</h1>
+<p class="lede">Two views of the same object give the depth Z of every clicked point. The size is then the 3-D distance
+between those points, so no tape-measured distance is needed.
+<a href="room/">Room dimensions from video</a></p>
+
+<div id="rigStatus" class="status none">No stereo calibration yet. Start with step 1.</div>
+
+<section class="panel active">
+  <div class="cols">
+    <form class="sheet" id="rigForm">
+      <h2>1. Calibrate the stereo pair</h2>
+      <p class="hint" id="intrInfo"></p>
+      <label for="calL">Checkerboard photos from the LEFT position</label>
+      <input type="file" id="calL" accept="image/*,.heic" multiple>
+      <label for="calR">Checkerboard photos from the RIGHT position</label>
+      <input type="file" id="calR" accept="image/*,.heic" multiple>
+      <p class="hint">Photos are paired in filename order.</p>
+      <div class="row3">
+        <div><label for="cols">Corners across</label><input type="number" id="cols" value="9" min="3"></div>
+        <div><label for="rows">Corners down</label><input type="number" id="rows" value="6" min="3"></div>
+        <div><label for="square">Square (mm)</label><input type="number" id="square" value="25" step="any" min="1"></div>
+      </div>
+      <button class="btn primary block" type="submit" id="rigBtn"><span class="spinner"></span>Calibrate stereo</button>
+      <div class="btnrow">
+        <button class="btn" type="button" id="rigLoadBtn">Load stereo.json</button>
+        <a class="btn" href="api/rig/download">Download stereo.json</a>
+      </div>
+      <input type="file" id="rigJson" accept=".json" hidden>
+      <div class="msg" id="rigMsg"></div>
+    </form>
+
+    <div class="sheet">
+      <h2>Capture guide</h2>
+      <ol>
+        <li>Use the phone and orientation from the Module 2 calibration, at 1x zoom.</li>
+        <li>Fix two camera positions side by side, about 10 to 30 cm apart, both facing the scene.</li>
+        <li>Shoot the checkerboard from both positions.</li>
+        <li>Without moving the positions, shoot the object from both. The scene must not move between the two shots.</li>
+      </ol>
+      <p class="hint">With one phone, mark the two positions (for example with a box edge on a table). If a position
+        changes, calibrate again.</p>
+    </div>
+  </div>
+
+  <div class="sheet" style="margin-top:16px">
+    <h2>2. Measure an object</h2>
+    <div class="row3">
+      <div><label for="fileL">Left photo</label><input type="file" id="fileL" accept="image/*,.heic"></div>
+      <div><label for="fileR">Right photo</label><input type="file" id="fileR" accept="image/*,.heic"></div>
+      <div><label for="shape">Shape</label>
+        <select id="shape">
+          <option value="rect">Rectangle (width, height)</option>
+          <option value="circle">Circle (diameter)</option>
+          <option value="polygon">Polygon (every edge)</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint" id="shapeHint"></p>
+
+    <div class="row2" style="margin-top:12px">
+      <div>
+        <h3>Left</h3>
+        <div class="viewer"><canvas id="cvL" class="pick"></canvas><canvas class="loupe" id="loupeL" width="170" height="170"></canvas></div>
+      </div>
+      <div>
+        <h3>Right</h3>
+        <div class="viewer"><canvas id="cvR" class="pick"></canvas><canvas class="loupe" id="loupeR" width="170" height="170"></canvas></div>
+      </div>
+    </div>
+    <div class="viewer-bar">
+      <span id="clickHint">Upload both photos.</span>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="undoL">Undo left</button>
+      <button class="btn" type="button" id="undoR">Undo right</button>
+      <button class="btn" type="button" id="clearPts">Clear points</button>
+      <button class="btn primary" type="button" id="measureBtn" disabled><span class="spinner"></span>Measure</button>
+    </div>
+    <div class="msg" id="mMsg"></div>
+  </div>
+
+  <div class="sheet" id="result" style="margin-top:16px" hidden></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .viewer canvas.pick { display: block; width: 100%; height: auto; cursor: crosshair; }
+  input[type=file] { max-width: 100%; }
+</style>
+<script defer src="{{ url_for('static', filename='picker.js') }}"></script>
+<script defer src="{{ url_for('static', filename='module7.js') }}"></script>
+{% endblock %}
