@@ -33,7 +33,11 @@ python tests/test_room.py
 
 ## Web demo
 
-Deploy to Render (free plan, builds the `Dockerfile`): https://render.com/deploy?repo=https://github.com/MYShaikh/Assignment7
+**Live demo:** https://csc8830-assignment7.onrender.com (Render free plan, so the first visit after a quiet period takes about a minute).
+
+Deploy your own copy: https://render.com/deploy?repo=https://github.com/MYShaikh/Assignment7
+
+The camera pose for the room videos is estimated from image features, and a server with a different OpenCV build can find different matches than a laptop. On the bed example both gave 93.1 to 93.2 cm for the same clicks; the corridor pose differs more, so its length depends on where it is run.
 
 Both Assignment 7 pages have example buttons that load the files in `media/` with their calibrations, so a visitor needs no files of their own. The demo keeps one shared state for all visitors.
 
